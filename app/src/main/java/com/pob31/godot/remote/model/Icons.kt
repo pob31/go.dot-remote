@@ -26,6 +26,8 @@ enum class GodotIcon {
     NONE,
     // What a cue is.
     MEMO, MEDIA, MIC, VIDEO, FADE, START, OSC, MIDI, PROCESS, SCRIPT, TIMECODE, GROUP, RANGE, TRIGGER,
+    // A sound cue whose file is mixed down or sent to the matrix (namespace draft §156).
+    MULTICHANNEL,
     // What a transport cue does, by its verb.
     STOP, STOP_FADE, STOP_AFTER, ADVANCE, RECORD, LOOP, OVERDUB, CLEAR, ENABLE, JUMP,
     // How a group runs its members.
@@ -68,7 +70,7 @@ fun iconFor(kind: String, mode: String = "", verb: String = ""): GodotIcon {
     }
     return when (kind) {
         "memo" -> GodotIcon.MEMO
-        "media" -> GodotIcon.MEDIA
+        "media" -> if (Mixdown.isMultichannel(mode)) GodotIcon.MULTICHANNEL else GodotIcon.MEDIA
         "mic" -> GodotIcon.MIC
         "video" -> GodotIcon.VIDEO
         "fade" -> GodotIcon.FADE
@@ -83,3 +85,23 @@ fun iconFor(kind: String, mode: String = "", verb: String = ""): GodotIcon {
         else -> GodotIcon.NONE
     }
 }
+
+/**
+ * WHAT A ROW SAYS IT IS, as a word key of the language file, or null for a kind this app has no
+ * word for. A sound cue mixed down or sent to the matrix is a type of its own on screen
+ * (namespace draft §156) - a media cue underneath, whose `mode` the rows fill with the way it
+ * plays ([modeOf]).
+ */
+fun kindKeyOf(kind: String, mode: String): String? = when {
+    kind == "media" && Mixdown.isMultichannel(mode) -> "remote.kind.multichannel"
+    kind in CueLine.KINDS -> "remote.kind.$kind"
+    else -> null
+}
+
+/**
+ * A row's `mode`: a group's, as the engine says it - and a sound cue's, which has none, the way
+ * a multichannel one plays, so its mark and word follow it wherever a row is drawn.
+ */
+fun modeOf(mirror: Mirror, cueBase: String, kind: String): String =
+    if (kind == "media") mirror.text(cueBase + "multichannel")?.takeIf { Mixdown.isMultichannel(it) } ?: ""
+    else mirror.text(cueBase + "mode") ?: ""

@@ -36,7 +36,7 @@ import com.pob31.godot.remote.osc.OscValue
     - NOT_STORED: a run's trim, a DCA's trim, a flag - tonight's, or state beside the
       standby, which the lock lets through. */
 
-enum class EditControl { FADER, SENDS, EQ, DYN, DCA, NUMBER, CHOICE, SWITCH, TEXT }
+enum class EditControl { FADER, SENDS, EQ, DYN, CHANNELS, DCA, NUMBER, CHOICE, SWITCH, TEXT }
 
 enum class UnderLock { REFUSED, RIDES_LIVE, NOT_STORED }
 
@@ -63,6 +63,8 @@ object Editables {
         Editable("eq", EditControl.EQ, "cues.field.eq", UnderLock.RIDES_LIVE),
         // A sound's own compressor, gate and key filter (namespace draft §141), after its EQ as in the chain.
         Editable("dyn", EditControl.DYN, "cues.field.dyn", UnderLock.RIDES_LIVE),
+        // How a multichannel cue plays (Go.dot's namespace draft §156): mixed down by its grid, or to the matrix.
+        Editable("channels", EditControl.CHANNELS, "cues.field.channels", UnderLock.REFUSED, kinds = setOf("media")),
         Editable("dca", EditControl.DCA, "cues.field.dca", UnderLock.REFUSED),
         Editable("preWait", EditControl.NUMBER, "cues.field.preWait", UnderLock.REFUSED, decimals = 3, time = true),
         Editable("postWait", EditControl.NUMBER, "cues.field.postWait", UnderLock.REFUSED, decimals = 3, time = true),
@@ -100,6 +102,13 @@ object Editables {
     const val DYN_KEY = "dynKey"
 
     /**
+     * A multichannel cue's rows the Channels section writes (namespace draft §156): which way it
+     * plays, the matrix output it starts at, mono or stereo, and its grid. Its layout is chosen
+     * through `media.mixdown`, which fills the grid from its preset in Go.dot.
+     */
+    val CHANNEL_ROWS = listOf("multichannel", "matrixStart", "mixdownWidth", "mixdown")
+
+    /**
      * Every row the tablet may write, as (owner word, row): the allow-list, the EQ rows from
      * [tables], the send rows, the run's trim and the DCA's trim. What EditableTest holds
      * to Go.dot's parameter table.
@@ -120,6 +129,7 @@ object Editables {
                     tables.dynControls.forEach { out += "cue" to it.row }
                     out += "cue" to DYN_KEY
                 }
+                EditControl.CHANNELS -> CHANNEL_ROWS.forEach { out += "cue" to it }
             }
         }
         // A fade's own rows its sections write directly (namespace draft §155); what it moves goes through its door.
@@ -138,7 +148,7 @@ object Editables {
     val FADE_ROWS = listOf("level", "levelOn", "rate", "rateOn", "duration", "curve", "stopWhenDone")
 
     /** The commands the cue list and the inspector send - no structure among them; `node.setMany` a fade's colour ticked as one. */
-    val COMMANDS = setOf("standby.set", "cue.fire", "list.focus", "node.touch", "node.release", "node.setMany")
+    val COMMANDS = setOf("standby.set", "cue.fire", "list.focus", "node.touch", "node.release", "node.setMany", ChannelsActions.PRESET)
 }
 
 // ------------------------------------------------------------------------- the reading
@@ -253,6 +263,9 @@ sealed class InspectorLine {
 
     data class Dyn(override val editable: Editable, val dyn: DynReading, val lockedOut: Boolean) : InspectorLine()
 
+    /** How a multichannel cue plays (namespace draft §156): its grid, its graph, or its start on the matrix. */
+    data class Channels(override val editable: Editable, val channels: ChannelsReading, val lockedOut: Boolean) : InspectorLine()
+
     /** The DCA mark (a show row) and the trim of the DCA it names (tonight's, beside it). */
     data class Dca(
         override val editable: Editable,
@@ -333,6 +346,10 @@ fun readInspection(mirror: Mirror, cueId: String, tables: SurfaceTables): Inspec
             EditControl.DYN -> {
                 if (mirror[base + "dynOn"] == null) continue
                 lines += InspectorLine.Dyn(each, readDyn(mirror, cueId, tables, liveRows), locked && each.underLock == UnderLock.REFUSED)
+            }
+            EditControl.CHANNELS -> {
+                if (!hasChannels(mirror, cueId)) continue
+                lines += InspectorLine.Channels(each, readChannels(mirror, cueId), locked && each.underLock == UnderLock.REFUSED)
             }
             EditControl.DCA -> {
                 val line = field(base + each.row, each) ?: continue

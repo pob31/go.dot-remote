@@ -118,6 +118,15 @@ private fun build(icon: GodotIcon): Shape {
             l.line(16f, 8f, 16f, 16f)
             l.line(20f, 10.5f, 20f, 13.5f)
         }
+        GodotIcon.MULTICHANNEL -> {
+            // A sound's bars, three channels of them one above another (Go.dot's Icons.cpp).
+            for (y in floatArrayOf(5.5f, 12f, 18.5f)) {
+                l.line(5f, y - 1f, 5f, y + 1f)
+                l.line(9.5f, y - 2.5f, 9.5f, y + 2.5f)
+                l.line(14f, y - 1.5f, 14f, y + 1.5f)
+                l.line(18.5f, y - 2.5f, 18.5f, y + 2.5f)
+            }
+        }
         GodotIcon.MIC -> {
             l.roundBox(9f, 3f, 6f, 11f, 3f)
             l.moveTo(6f, 11f)

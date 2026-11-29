@@ -184,7 +184,7 @@ private fun append(mirror: Mirror, id: String, which: Section, depth: Int, paren
         number = label.number,
         name = label.name,
         kind = kind,
-        mode = mirror.text(base + "mode") ?: "",
+        mode = modeOf(mirror, base, kind),
         verb = if (kind == "transport") mirror.text(base + "verb") ?: "" else "",
         depth = depth,
         section = which,

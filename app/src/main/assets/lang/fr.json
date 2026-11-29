@@ -82,7 +82,8 @@
       "video": "vidéo",
       "process": "process",
       "timecode": "timecode",
-      "script": "script"
+      "script": "script",
+      "multichannel": "multi"
     },
     "runState": {
       "preparing": "prépare",
@@ -478,7 +479,8 @@
       "rateMode": "Mode de vitesse",
       "enabled": "Activée",
       "flagged": "Drapeau",
-      "notes": "Notes"
+      "notes": "Notes",
+      "channels": "Canaux"
     },
     "inspector": {
       "none": "Touchez une cue pour voir ce que la tablette peut y changer.",
@@ -536,6 +538,43 @@
         "paintRed": "Rouge",
         "paintGreen": "Vert",
         "paintBlue": "Bleu"
+      }
+    },
+    "channels": {
+      "mixedDown": "Mixé",
+      "toMatrix": "Vers la matrice",
+      "fromOutput": "À partir de la sortie matrice",
+      "layout": "Disposition",
+      "pickLayout": "ce que sont ses canaux...",
+      "to": "en",
+      "stereo": "Stéréo",
+      "mono": "Mono",
+      "left": "Gauche",
+      "right": "Droite",
+      "monoSide": "Mono",
+      "inverted": "inv",
+      "front": "avant",
+      "lfeOut": "LFE : hors du mixage",
+      "graph": "Où sont les canaux, vus de dessus",
+      "says": {
+        "off": "Cette cue joue vers sa sortie directe et ses envois telle quelle. Choisissez ci-dessus de mixer les canaux de son fichier, ou de les envoyer vers la matrice.",
+        "noMatrix": "Ce spectacle n’a pas de matrice : Réglages du spectacle, Outputs.",
+        "nothingLands": "La matrice a {outputs} sorties : rien de ce fichier n’y arrive.",
+        "lands": "Les canaux {first} à {last} arrivent sur Matrix {from} à {to}.",
+        "landsSome": "Les canaux {first} à {last} arrivent sur Matrix {from} à {to}. Les {lost} derniers sont au-delà de sa dernière sortie : non entendus.",
+        "noLayout": "Ce fichier a {channels} canaux : choisissez ce qu’ils sont, et il est mixé d’après cela.",
+        "byHand": "Ses niveaux ont été réglés à la main : il n’est plus tourné dans une direction. Choisissez à nouveau la disposition pour l’orienter.",
+        "allRound": "W seul : toutes les directions pareilles. Glissez sur le cercle pour l’orienter.",
+        "facesAhead": "La paire regarde droit devant.",
+        "facesBehind": "La paire regarde vers l’arrière.",
+        "facesLeft": "La paire regarde à {degrees}° à gauche.",
+        "facesRight": "La paire regarde à {degrees}° à droite.",
+        "pointsAhead": "Le micro pointe droit devant.",
+        "pointsBehind": "Le micro pointe vers l’arrière.",
+        "pointsLeft": "Le micro pointe à {degrees}° à gauche.",
+        "pointsRight": "Le micro pointe à {degrees}° à droite.",
+        "toTwo": "{channels} canaux mixés en deux.",
+        "toOne": "{channels} canaux mixés en un."
       }
     }
   },

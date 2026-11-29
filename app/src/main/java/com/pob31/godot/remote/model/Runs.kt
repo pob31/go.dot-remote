@@ -121,7 +121,7 @@ data class RunRow(
 
     val stateKey: String? get() = if (state in RunLine.STATES) "remote.runState.$state" else null
 
-    val kindKey: String? get() = if (kind in CueLine.KINDS) "remote.kind.$kind" else null
+    val kindKey: String? get() = kindKeyOf(kind, mode)
 
     /** A sound's run, which the tablet's trim fader rides (`run/trim`, tonight's and never stored). */
     val hasTrim: Boolean get() = (kind == "media" || kind == "mic") && !finished && trim != null
@@ -286,7 +286,7 @@ private fun readRun(mirror: Mirror, id: String, parentOf: Map<String, String>): 
         number = label.number,
         name = label.name,
         kind = kind,
-        mode = if (cue.isEmpty()) "" else mirror.text(cueBase + "mode") ?: "",
+        mode = if (cue.isEmpty()) "" else modeOf(mirror, cueBase, kind),
         verb = if (cue.isEmpty()) "" else mirror.text(cueBase + "verb") ?: "",
         state = state,
         phase = text("phase"),

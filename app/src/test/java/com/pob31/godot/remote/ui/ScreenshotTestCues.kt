@@ -178,6 +178,51 @@ class ScreenshotTestCues {
         InspectorView(reading(mirror).inspection, RecordingWrites(), tables, Modifier.background(GodotColors.panelInspect), scroll = false)
     }
 
+    /** A multichannel cue (Go.dot's namespace draft §156): 5.1 mixed down to stereo, its grid and its graph. */
+    @Test
+    @Config(qualifiers = "w1280dp-h2200dp-port-mdpi")
+    fun theInspectorWithAFivePointOneMixedDownOnTheTablet() = shoot("cues-inspector-channels-51") {
+        val mirror = show().apply {
+            val base = "/godot/cue/$THUNDER_AND_RAIN/"
+            put(base + "channels", 6.0)
+            put(base + "multichannel", "mixdown")
+            put(base + "layout", "5.1")
+            putValues(base + "mixdown", "d".repeat(12),
+                com.pob31.godot.remote.model.Mixdown.preset("5.1", 2, 6).map { com.pob31.godot.remote.osc.OscValue.Float64(it) })
+        }
+        InspectorView(reading(mirror).inspection, RecordingWrites(), tables, Modifier.background(GodotColors.panelInspect), scroll = false)
+    }
+
+    /** An Ambisonic field mixed down, its pair turned 30 degrees to the left, in French. */
+    @Test
+    @Config(qualifiers = "w1280dp-h2200dp-port-mdpi")
+    fun theInspectorWithAFieldTurnedInFrench() = shoot("cues-inspector-channels-ambix-fr", "fr") {
+        val mirror = show().apply {
+            val base = "/godot/cue/$THUNDER_AND_RAIN/"
+            put(base + "channels", 4.0)
+            put(base + "multichannel", "mixdown")
+            put(base + "layout", "ambix")
+            putValues(base + "mixdown", "d".repeat(8),
+                com.pob31.godot.remote.model.Mixdown.aimed("ambix", 2, 4, 30.0).map { com.pob31.godot.remote.osc.OscValue.Float64(it) })
+        }
+        InspectorView(reading(mirror).inspection, RecordingWrites(), tables, Modifier.background(GodotColors.panelInspect), scroll = false)
+    }
+
+    /** Sent to the matrix from its third output. */
+    @Test
+    @Config(qualifiers = "w411dp-h2400dp-port-xhdpi")
+    fun theInspectorWithAMatrixCueOnAPhone() = shoot("cues-inspector-channels-matrix-phone") {
+        val mirror = show().apply {
+            val base = "/godot/cue/$THUNDER_AND_RAIN/"
+            put(base + "channels", 6.0)
+            put(base + "multichannel", "matrix")
+            put(base + "matrixStart", 3.0)
+            put("/godot/bus/MX000001/kind", "matrix")
+            put("/godot/bus/MX000001/width", 8.0)
+        }
+        InspectorView(reading(mirror).inspection, RecordingWrites(), tables, Modifier.background(GodotColors.panelInspect), scroll = false)
+    }
+
     /** A sound's own dynamics after its EQ (Go.dot's namespace draft §141). */
     @Test
     @Config(qualifiers = "w411dp-h2400dp-port-xhdpi")

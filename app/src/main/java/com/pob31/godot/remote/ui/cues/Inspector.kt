@@ -221,6 +221,7 @@ private fun InspectorLineView(line: InspectorLine, writes: TabWrites, tables: Su
         is InspectorLine.Sends -> Section { SendsView(line.sends, label, writes, tables) }
         is InspectorLine.Eq -> Section { EqView(line.eq, label, writes, cueId) }
         is InspectorLine.Dyn -> Section { DynView(line.dyn, label, writes, cueId) }
+        is InspectorLine.Channels -> Section { ChannelsView(line.channels, label, line.lockedOut, writes) }
         is InspectorLine.Dca -> Section { DcaView(line, label, writes, tables) }
     }
 }

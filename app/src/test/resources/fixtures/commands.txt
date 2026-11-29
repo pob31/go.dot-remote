@@ -1,4 +1,4 @@
-# wfg commands (Go.dot build of 2026-10-25, 0.1.17 with Pause / Play), signatures only: what the remote's tabs may send is held to these
+# wfg commands (Go.dot build of 2026-11-29, 0.1.32 with the multichannel cue, namespace draft 156), signatures only: what the remote's tabs may send is held to these
 noop
 audio.configure <enabled:T> <deviceType:s> <outputDevice:s> <inputDevice:s> <bufferSize:i> <inputPatch:s> <outputPatch:s>
 list.create <name:s> [id:s] [attribute:s...]
@@ -6,9 +6,13 @@ cue.create <parent:s> <index:i> <kind:s> <name:s> [id:s] [attribute:s...]
 route.create <cue:s> <bus:s> [id:s]
 send.create <cue:s> <bus:s> [id:s] [level:s]
 fx.create <cue:s> <plugin:s> [id:s]
+fx.remove <fx:s>
+fx.move <fx:s> <position:i>
 fx.capture <fx:s> <stateFile:s> <values:s>
 group.wrap <cues:s> [id:s] [attribute:s...]
 route.default <cue:s> <channels:i> [id:s]
+media.mixdown <cue:s> <layout:s> <width:i>
+media.aim <cue:s> <degrees:d>
 range.create <cue:s> <in:d> <out:d> [id:s] [toEnd:T]
 range.split <cue:s> <at:d> [id:s] [length:d] [whole:s]
 range.span <cue:s> <start:d> <end:d> [id:s]
@@ -23,7 +27,7 @@ input.create <width:i> <index:i> [id:s]
 input.delete <input:s>
 input.move <input:s> <index:i>
 input.width <input:s> <width:i>
-channel.create <class:s> [id:s]
+channel.create <class:s> [id:s] [name:s]
 aux.create <class:s> [id:s]
 feed.create <cue:s> <slot:s> [id:s]
 insert.create <cue:s> <channel:s> [id:s]
@@ -66,6 +70,7 @@ undo [domain:s] [transaction:s]
 redo [domain:s] [transaction:s]
 standby.set <cue:s>
 standby.clear
+dyn.reset <cue:s>
 eq.reset <cue:s>
 standby.next
 standby.previous
@@ -110,6 +115,7 @@ run.seek <run:s> <seconds:d> [made:s...]
 record.start
 record.stop [made:s...]
 run.revoke <run:s>
+persistent.assert <list:s>
 run.assert <cue:s> [run:s] [from:d] [range:i]
 go [run:s...]
 go.doh [run:s...]
@@ -119,6 +125,7 @@ run.playAll
 go.dohRelaunch <run:s> [made:s...]
 list.dohReport <list:s> <text:s> [append:T]
 go.dohPlayhead <run:s> <from:d> [range:i]
+plugin.loading <ids:s>
 cue.fire <cue:s> [run:s] [cause:h]
 cue.press <cue:s> [velocity:i] [run:s]
 cue.release <cue:s>
@@ -183,6 +190,7 @@ pd.install
 midi.rescan
 serial.rescan
 plugin.failed <id:s> <problem:s>
+plugin.late <id:s> <blocks:i> <words:s>
 plugin.restart <id:s>
 plugin.scan [format:s] [folder:s]
 plugin.scanRetry <file:s>

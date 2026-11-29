@@ -16,8 +16,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-val appVersionCode = 17
-val appVersionName = "0.1.15"
+val appVersionCode = 18
+val appVersionName = "0.1.16"
 
 base {
     archivesName.set("godot-remote-$appVersionName")

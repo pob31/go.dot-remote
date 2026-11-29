@@ -82,7 +82,8 @@
       "video": "video",
       "process": "process",
       "timecode": "timecode",
-      "script": "script"
+      "script": "script",
+      "multichannel": "multi"
     },
     "runState": {
       "preparing": "preparing",
@@ -478,7 +479,8 @@
       "rateMode": "Speed mode",
       "enabled": "Enabled",
       "flagged": "Flag",
-      "notes": "Notes"
+      "notes": "Notes",
+      "channels": "Channels"
     },
     "inspector": {
       "none": "Tap a cue to see what the tablet can change on it.",
@@ -536,6 +538,43 @@
         "paintRed": "Red",
         "paintGreen": "Green",
         "paintBlue": "Blue"
+      }
+    },
+    "channels": {
+      "mixedDown": "Mixed down",
+      "toMatrix": "To the matrix",
+      "fromOutput": "From matrix output",
+      "layout": "Layout",
+      "pickLayout": "what its channels are...",
+      "to": "to",
+      "stereo": "Stereo",
+      "mono": "Mono",
+      "left": "Left",
+      "right": "Right",
+      "monoSide": "Mono",
+      "inverted": "inv",
+      "front": "front",
+      "lfeOut": "LFE: not in the mix",
+      "graph": "Where the channels sit, seen from above",
+      "says": {
+        "off": "This cue plays to its direct out and its sends as it is. Choose above to mix its file’s channels down, or to send them to the matrix.",
+        "noMatrix": "This show has no matrix: Show settings, Outputs.",
+        "nothingLands": "The matrix has {outputs} outputs: nothing of this file lands on it.",
+        "lands": "Channels {first}-{last} land on Matrix {from}-{to}.",
+        "landsSome": "Channels {first}-{last} land on Matrix {from}-{to}. The last {lost} are past its last output: not heard.",
+        "noLayout": "This file has {channels} channels: pick what they are, and it is mixed down by that.",
+        "byHand": "Its levels were set by hand: it no longer faces one way. Pick the layout again to aim it.",
+        "allRound": "W alone: every direction alike. Drag on the circle to point it.",
+        "facesAhead": "The pair faces straight ahead.",
+        "facesBehind": "The pair faces behind.",
+        "facesLeft": "The pair faces {degrees}° to the left.",
+        "facesRight": "The pair faces {degrees}° to the right.",
+        "pointsAhead": "The microphone points straight ahead.",
+        "pointsBehind": "The microphone points behind.",
+        "pointsLeft": "The microphone points {degrees}° to the left.",
+        "pointsRight": "The microphone points {degrees}° to the right.",
+        "toTwo": "{channels} channels mixed down to two.",
+        "toOne": "{channels} channels mixed down to one."
       }
     }
   },

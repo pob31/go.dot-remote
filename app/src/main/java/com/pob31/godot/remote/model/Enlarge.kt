@@ -23,6 +23,7 @@ const val SECTION_SENDS = "sends"
 const val SECTION_EQ = "eq"
 const val SECTION_DYN = "dyn"
 const val SECTION_DCA = "dca"
+const val SECTION_CHANNELS = "channels"
 
 /** A fade's sections' keys start so; its curve (duration, shape) is one of them. */
 const val FADE_KEY = "fade."
@@ -36,6 +37,7 @@ fun sectionKeyOf(line: InspectorLine): String? = when (line) {
     is InspectorLine.Eq -> SECTION_EQ
     is InspectorLine.Dyn -> SECTION_DYN
     is InspectorLine.Dca -> SECTION_DCA
+    is InspectorLine.Channels -> SECTION_CHANNELS
     else -> null
 }
 

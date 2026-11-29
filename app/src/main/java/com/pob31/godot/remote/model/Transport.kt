@@ -52,7 +52,7 @@ data class CueLine(
     val icon: GodotIcon get() = iconFor(kind, mode, verb)
 
     /** The key of the kind's word, or null for a kind this app has no word for (said as the engine spells it). */
-    val kindKey: String? get() = if (kind in KINDS) "remote.kind.$kind" else null
+    val kindKey: String? get() = kindKeyOf(kind, mode)
 
     companion object {
         val KINDS = setOf(
@@ -65,12 +65,13 @@ data class CueLine(
 fun cueLine(mirror: Mirror, cue: String): CueLine {
     val base = "/godot/cue/$cue/"
     val label = cueLabel(mirror, cue)
+    val kind = mirror.text(base + "kind") ?: ""
     return CueLine(
         id = cue,
         number = label.number,
         name = label.name,
-        kind = mirror.text(base + "kind") ?: "",
-        mode = mirror.text(base + "mode") ?: "",
+        kind = kind,
+        mode = modeOf(mirror, base, kind),
         verb = mirror.text(base + "verb") ?: "",
         notes = mirror.text(base + "notes") ?: "",
     )

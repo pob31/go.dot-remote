@@ -1,4 +1,4 @@
-# owner,address,type,access,persist - from Go.dot docs/parameters/godot-parameters.csv (2026-11-23, 0.1.28 + §141 DO.1-DO.7), the rows the remote reads
+# owner,address,type,access,persist - from Go.dot docs/parameters/godot-parameters.csv (2026-11-29, 0.1.32 + §156 multichannel), the rows the remote reads
 owner,address,type,access,persist
 document,path,s,r,none
 document,name,s,r,none
@@ -300,3 +300,9 @@ video,outlineColour,s,rw,show
 video,outline,d,rw,show
 video,outlineBlur,d,rw,show
 video,blur,d,rw,show
+media,multichannel,s,rw,show
+media,matrixStart,i,rw,show
+media,layout,s,rw,show
+media,mixdownWidth,i,rw,show
+media,mixdown,d*,rw,show
+bus,trims,d*,rw,show
