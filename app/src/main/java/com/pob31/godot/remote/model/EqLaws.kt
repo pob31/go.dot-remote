@@ -40,13 +40,13 @@ object EqLaws {
 
     /** Where [value] sits on the ring, 0 at the start of the travel to 1 at its end. */
     fun place(law: EqLaw, value: Double, min: Double, max: Double, fader: FaderCurve? = null): Double = when (law) {
-        EqLaw.FREQUENCY, EqLaw.WIDTH, EqLaw.RATIO ->
+        EqLaw.FREQUENCY, EqLaw.WIDTH, EqLaw.RATIO, EqLaw.LOG ->
             if (min > 0.0 && max > min) (ln(value.coerceIn(min, max) / min) / ln(max / min)).coerceIn(0.0, 1.0) else 0.0
         EqLaw.TIME -> {
             val low = timeLow(min)
             if (max > low && value > 0.0) (ln(value.coerceIn(low, max) / low) / ln(max / low)).coerceIn(0.0, 1.0) else 0.0
         }
-        EqLaw.GAIN, EqLaw.DECIBELS, EqLaw.PAN, EqLaw.STEREO_WIDTH -> if (max > min) ((value - min) / (max - min)).coerceIn(0.0, 1.0) else 0.0
+        EqLaw.GAIN, EqLaw.DECIBELS, EqLaw.PAN, EqLaw.STEREO_WIDTH, EqLaw.LINEAR -> if (max > min) ((value - min) / (max - min)).coerceIn(0.0, 1.0) else 0.0
         EqLaw.LEVEL -> fader?.fractionForDb(value) ?: 0.0
         EqLaw.SHAPE -> 0.0
     }
@@ -55,13 +55,13 @@ object EqLaws {
     fun valueAt(law: EqLaw, place: Double, min: Double, max: Double, fader: FaderCurve? = null): Double {
         val at = place.coerceIn(0.0, 1.0)
         return when (law) {
-            EqLaw.FREQUENCY, EqLaw.WIDTH, EqLaw.RATIO -> if (min > 0.0 && max > min) min * (max / min).pow(at) else min
+            EqLaw.FREQUENCY, EqLaw.WIDTH, EqLaw.RATIO, EqLaw.LOG -> if (min > 0.0 && max > min) min * (max / min).pow(at) else min
             // Nought at the very start where the range allows it; from the floor after.
             EqLaw.TIME -> {
                 val low = timeLow(min)
                 if (min <= 0.0 && at <= 0.0) min else if (max > low) low * (max / low).pow(at) else low
             }
-            EqLaw.GAIN, EqLaw.DECIBELS, EqLaw.PAN, EqLaw.STEREO_WIDTH -> min + (max - min) * at
+            EqLaw.GAIN, EqLaw.DECIBELS, EqLaw.PAN, EqLaw.STEREO_WIDTH, EqLaw.LINEAR -> min + (max - min) * at
             EqLaw.LEVEL -> fader?.dbForFraction(at) ?: min
             EqLaw.SHAPE -> min
         }
@@ -83,7 +83,15 @@ object EqLaws {
         EqLaw.LEVEL -> if (value <= silenceDb) silenceDb.coerceIn(min, max) else roundedTo(value, 0.1).coerceIn(min, max)
         // A hundredth: a per cent, the grain both places are read in.
         EqLaw.PAN, EqLaw.STEREO_WIDTH -> roundedTo(value.coerceIn(min, max), 0.01).coerceIn(min, max)
+        // A fade's picture numbers and plugin values: a hundredth unless the control says its own grain (grainedFor).
+        EqLaw.LINEAR, EqLaw.LOG -> roundedTo(value.coerceIn(min, max), 0.01).coerceIn(min, max)
         EqLaw.SHAPE -> value
+    }
+
+    /** [value] kept to [control]'s grain: its own step for a plain number (LINEAR, LOG), else its law's. */
+    fun grainedFor(control: EqControl, value: Double, silenceDb: Double = -120.0): Double = when (control.law) {
+        EqLaw.LINEAR, EqLaw.LOG -> roundedTo(value.coerceIn(control.min, control.max), control.step).coerceIn(control.min, control.max)
+        else -> grained(control.law, value, control.min, control.max, silenceDb)
     }
 
     /** A step that is a whole fraction of one rounded by its count, so 0.1 stays exact in binary arithmetic. */
@@ -144,7 +152,15 @@ object EqLaws {
                       else fixed(value, if (value < 1.0) 2 else if (value < 100.0) 1 else 0) + " ms"
         // "4.0:1", "20:1".
         EqLaw.RATIO -> fixed(value, if (value < 9.95) 1 else 0) + ":1"
+        // A plain number has its unit and places on its control (valueTextFor); two places here.
+        EqLaw.LINEAR, EqLaw.LOG -> fixed(value, 2)
         EqLaw.SHAPE -> ""
+    }
+
+    /** What [control]'s value says: a plain number by its own scale, places and unit, else by its law. */
+    fun valueTextFor(control: EqControl, value: Double, silenceDb: Double = -120.0): String = when (control.law) {
+        EqLaw.LINEAR, EqLaw.LOG -> fixed(value * control.scale, control.decimals) + (if (control.unit.isEmpty()) "" else " " + control.unit)
+        else -> valueText(control.law, value, silenceDb)
     }
 
     /** [value] with [decimals] places, rounded half away from nought, digit by digit (`fixed`). */

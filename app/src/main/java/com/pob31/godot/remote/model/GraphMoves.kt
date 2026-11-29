@@ -94,7 +94,19 @@ data class BarNumber(val text: String, val unit: String?, val decimals: Int, val
             EqLaw.RATIO -> BarNumber(EqLaws.fixed(value, if (value < 9.95) 1 else 0), ":1", 1, 1.0)
             EqLaw.TIME -> BarNumber(EqLaws.fixed(value, if (value < 1.0) 2 else if (value < 100.0) 1 else 0), "ms", 2, 1.0)
             EqLaw.PAN, EqLaw.STEREO_WIDTH -> BarNumber(EqLaws.fixed(value, 2), null, 2, 1.0)
+            EqLaw.LINEAR, EqLaw.LOG -> BarNumber(EqLaws.fixed(value, 2), null, 2, 1.0)
             EqLaw.SHAPE -> BarNumber("", null, 0, 1.0)
+        }
+
+        /** [control]'s number: a plain one (LINEAR, LOG) by its own scale, places and unit, typed back through the scale. */
+        fun of(control: EqControl, value: Double): BarNumber = when (control.law) {
+            EqLaw.LINEAR, EqLaw.LOG -> BarNumber(
+                EqLaws.fixed(value * control.scale, control.decimals),
+                control.unit.ifEmpty { null },
+                control.decimals,
+                if (control.scale != 0.0) 1.0 / control.scale else 1.0,
+            )
+            else -> of(control.law, value)
         }
     }
 }

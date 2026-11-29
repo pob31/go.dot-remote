@@ -483,6 +483,60 @@
     "inspector": {
       "none": "Touchez une cue pour voir ce que la tablette peut y changer.",
       "liveCount": "{count} changements en direct - non enregistrés tant que le spectacle n'est pas déverrouillé et qu'ils ne sont pas gardés"
+    },
+    "enlarge": {
+      "open": "Agrandir",
+      "close": "Fermer"
+    },
+    "fade": {
+      "section": {
+        "sends": "Envois",
+        "eq": "EQ",
+        "dyn": "Dyn",
+        "fx": "Plug-ins",
+        "geometry": "Géométrie",
+        "grading": "Étalonnage",
+        "level": "Niveau"
+      },
+      "curve": "Courbe",
+      "target": "Agit sur {target}",
+      "aimedAtNothing": "Ce fondu ne vise encore rien : choisissez sa cible dans l'inspecteur de Go.dot.",
+      "duration": "Durée",
+      "shape": "Forme",
+      "drawn": "Une courbe est dessinée sur ce fondu : sa forme est celle dessinée.",
+      "stopWhenDone": "Arrêter la cible à l'arrivée du fondu",
+      "moves": "bouge",
+      "stays": "reste",
+      "level": "Niveau",
+      "speed": "Vitesse",
+      "noSend": "pas d'envoi de la cible : monte depuis le silence",
+      "sendOff": "l'envoi de la cible est coupé : il le reste",
+      "noEq": "La cible n'a pas d'EQ.",
+      "noDyn": "La cible n'a pas de dynamique.",
+      "noPlugins": "La cible n'a pas de plug-in.",
+      "notInChain": "absent de la chaîne de la cible",
+      "addValue": "Ajouter une valeur",
+      "parameter": "Paramètre {n}",
+      "remove": "Retirer {what}",
+      "nothingMoved": "Le fondu ne bouge encore rien ici : déplacez une poignée ou une barre.",
+      "movedHere": "Ce que le fondu bouge",
+      "colour": "Couleur",
+      "picture": {
+        "opacity": "Opacité",
+        "scale": "Taille",
+        "offsetX": "Horizontal",
+        "offsetY": "Vertical",
+        "rotation": "Rotation",
+        "rate": "Vitesse",
+        "blur": "Flou",
+        "contrast": "Contraste",
+        "saturation": "Saturation",
+        "gamma": "Gamma",
+        "hue": "Teinte",
+        "paintRed": "Rouge",
+        "paintGreen": "Vert",
+        "paintBlue": "Bleu"
+      }
     }
   },
   "cart": {

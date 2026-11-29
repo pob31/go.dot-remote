@@ -94,7 +94,15 @@ private fun barLabel(knob: EqKnob): String {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DynEditor(dyn: DynReading, writes: TabWrites, graphHeight: Dp, enabled: Boolean = true, key: Any? = null) {
+fun DynEditor(
+    dyn: DynReading,
+    writes: TabWrites,
+    graphHeight: Dp,
+    enabled: Boolean = true,
+    key: Any? = null,
+    /** The switches, the key and the detector: a fade's dynamics move numbers only (namespace draft §141, BIF). */
+    switchesEnabled: Boolean = enabled,
+) {
     val held = rememberHeldNumbers(writes, key)
     val eq = dyn.eq
     val byRow = eq.knobs.associateBy { it.control.row }
@@ -117,7 +125,7 @@ fun DynEditor(dyn: DynReading, writes: TabWrites, graphHeight: Dp, enabled: Bool
         val halfOn = switches[switchRow]?.on != false
         val colour = GodotColors.eq[if (which == Half.COMPRESSOR) 1 else 3]
         Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            switches[switchRow]?.let { EqBandSwitch(it, writes, enabled) }
+            switches[switchRow]?.let { EqBandSwitch(it, writes, switchesEnabled) }
             Row(Modifier.fillMaxWidth().height(graphHeight)) {
                 DynGraph(which, byRow, held, colour, lit = stageOn && halfOn, enabled = enabled, modifier = Modifier.weight(1f).fillMaxHeight())
                 if (which == Half.COMPRESSOR && dyn.reduction != null) {
@@ -131,8 +139,8 @@ fun DynEditor(dyn: DynReading, writes: TabWrites, graphHeight: Dp, enabled: Bool
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            switches["dynOn"]?.let { EqBandSwitch(it, writes, enabled) }
-            DynKeyMenu(dyn, writes, enabled)
+            switches["dynOn"]?.let { EqBandSwitch(it, writes, switchesEnabled) }
+            DynKeyMenu(dyn, writes, switchesEnabled)
         }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             if (maxWidth >= 840.dp) {
@@ -149,7 +157,7 @@ fun DynEditor(dyn: DynReading, writes: TabWrites, graphHeight: Dp, enabled: Bool
         }
         Column(Modifier.widthIn(max = 720.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             for (row in KEY_ROWS) byRow[row]?.let { NumberBar(it, it.control.label, held, GodotColors.eq[0], dimmed = !stageOn, enabled = enabled) }
-            byRow["dynDetector"]?.let { ShapeChoice(it, it.control.label, writes, enabled) }
+            byRow["dynDetector"]?.let { ShapeChoice(it, it.control.label, writes, switchesEnabled) }
         }
     }
 }

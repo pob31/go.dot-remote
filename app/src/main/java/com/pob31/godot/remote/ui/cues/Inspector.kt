@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -43,6 +44,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,6 +73,12 @@ import com.pob31.godot.remote.model.InspectorLine
 import com.pob31.godot.remote.model.SendLine
 import com.pob31.godot.remote.model.SurfaceTables
 import com.pob31.godot.remote.model.TabWrites
+import com.pob31.godot.remote.model.FADE_KEY
+import com.pob31.godot.remote.model.SECTION_DCA
+import com.pob31.godot.remote.model.SECTION_DYN
+import com.pob31.godot.remote.model.SECTION_EQ
+import com.pob31.godot.remote.model.SECTION_SENDS
+import com.pob31.godot.remote.model.sectionKeyOf
 import com.pob31.godot.remote.model.placeKnobs
 import com.pob31.godot.remote.ui.GodotIconMark
 import com.pob31.godot.remote.ui.theme.GodotColors
@@ -104,6 +112,12 @@ fun InspectorView(
     modifier: Modifier = Modifier,
     scroll: Boolean = true,
     link: Link? = null,
+    /** Where the inspector is scrolled to, kept by the tab so a section enlarged and closed comes back to it. */
+    scrollState: ScrollState? = null,
+    /** The section shown alone, filling the tab, or null for the whole inspector ([enlargeableSections]). */
+    enlarged: String? = null,
+    /** Enlarges a section (its key) or closes the one enlarged (null); null for no enlarge buttons. */
+    onEnlarge: ((String?) -> Unit)? = null,
 ) {
     if (inspection == null) {
         Box(modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
@@ -112,10 +126,40 @@ fun InspectorView(
         return
     }
     val cue = inspection.cue
+    val ownScroll = rememberScrollState()
+    val enlargeState = onEnlarge?.let { EnlargeState(enlarged, it) }
+    if (enlarged != null) {
+        // ONE SECTION, FILLING THE TAB (the author, 2026-11-29): the same reading and the same editor, larger.
+        CompositionLocalProvider(LocalEnlarge provides enlargeState, LocalBig provides true) {
+            Column(
+                modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    GodotIconMark(cue.icon, GodotColors.kindAccent(cue.kind, cue.mode), size = 24.dp)
+                    Spacer(Modifier.width(10.dp))
+                    if (cue.number.isNotEmpty()) {
+                        Text(cue.number, color = GodotColors.ink, style = GodotType.number.copy(fontSize = 18.sp), maxLines = 1)
+                        Spacer(Modifier.width(10.dp))
+                    }
+                    Text(cue.name, color = GodotColors.inkDim, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                val fade = inspection.fade
+                if (fade != null && enlarged.startsWith(FADE_KEY)) {
+                    FadeSectionsView(fade, writes, tables, only = enlarged)
+                } else {
+                    for (line in inspection.lines) if (sectionKeyOf(line) == enlarged) InspectorLineView(line, writes, tables, cue.id)
+                }
+                Spacer(Modifier.height(24.dp))
+            }
+        }
+        return
+    }
+    CompositionLocalProvider(LocalEnlarge provides enlargeState) {
     Column(
         modifier
             .fillMaxWidth()
-            .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+            .then(if (scroll) Modifier.verticalScroll(scrollState ?: ownScroll) else Modifier)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
@@ -142,17 +186,29 @@ fun InspectorView(
                 Text(loc("cues.inspector.liveCount", "count" to inspection.liveCount.toString()), color = GodotColors.waiting, modifier = Modifier.weight(1f))
             }
         }
+        // A fade's sections (namespace draft §155), before the rows every cue has.
+        inspection.fade?.let { FadeSectionsView(it, writes, tables) }
         for (line in inspection.lines) InspectorLineView(line, writes, tables, cue.id)
         Spacer(Modifier.height(24.dp))
     }
+    }
 }
 
+/**
+ * A section's heading: its words, "Locked" where the lock refuses it, what follows, and -
+ * where the tab lets sections be enlarged and [enlargeKey] names this one - the button that
+ * enlarges it, or closes it when it is the one enlarged.
+ */
 @Composable
-private fun Heading(text: String, lockedOut: Boolean = false, trailing: @Composable () -> Unit = {}) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(text, color = GodotColors.inkDim, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+internal fun Heading(text: String, lockedOut: Boolean = false, enlargeKey: String? = null, trailing: @Composable () -> Unit = {}) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(text, color = GodotColors.inkDim, fontWeight = FontWeight.SemiBold, fontSize = if (LocalBig.current) 18.sp else 15.sp)
         if (lockedOut) LockedWord()
         trailing()
+        if (enlargeKey != null && LocalEnlarge.current != null) {
+            Spacer(Modifier.weight(1f))
+            EnlargeButton(enlargeKey)
+        }
     }
 }
 
@@ -170,7 +226,7 @@ private fun InspectorLineView(line: InspectorLine, writes: TabWrites, tables: Su
 }
 
 @Composable
-private fun Section(content: @Composable () -> Unit) {
+internal fun Section(content: @Composable () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -217,14 +273,14 @@ private fun FieldView(line: InspectorLine.Field, label: String, writes: TabWrite
 }
 
 /** A unit as the engine spells it, said in the box's trailing word: "s", "dB", "Hz"; "×" for a speed. */
-private fun unitWord(unit: String?): String? = when (unit) {
+internal fun unitWord(unit: String?): String? = when (unit) {
     null, "" -> null
     "x" -> "×"
     else -> unit
 }
 
 @Composable
-private fun SwitchLine(on: Boolean, enabled: Boolean, words: String, mark: Mark? = null, onChange: (Boolean) -> Unit) {
+internal fun SwitchLine(on: Boolean, enabled: Boolean, words: String, mark: Mark? = null, onChange: (Boolean) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = GodotMetrics.touch)) {
         Switch(
             checked = on, onCheckedChange = onChange, enabled = enabled,
@@ -260,7 +316,7 @@ private fun EnabledView(line: InspectorLine.Enabled, label: String, writes: TabW
 /** A closed set of words (the speed's mode), each a button that says itself; the one in force lit and marked. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ChoiceView(field: FieldLine, writes: TabWrites) {
+internal fun ChoiceView(field: FieldLine, writes: TabWrites) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (choice in field.choices) {
             val chosen = choice == field.text
@@ -317,7 +373,8 @@ private fun NotesView(field: FieldLine, writes: TabWrites) {
  */
 @Composable
 private fun SendsView(sends: List<SendLine>, label: String, writes: TabWrites, tables: SurfaceTables) {
-    Heading(label)
+    val big = LocalBig.current
+    Heading(label, enlargeKey = SECTION_SENDS)
     if (sends.isEmpty()) {
         Text(loc("cues.noSends"), color = GodotColors.inkFaint)
         return
@@ -337,7 +394,7 @@ private fun SendsView(sends: List<SendLine>, label: String, writes: TabWrites, t
                 Spacer(Modifier.width(8.dp))
                 Text(loc(if (send.on) "widgets.in" else "widgets.out"), color = if (send.on) GodotColors.ink else GodotColors.inkFaint, modifier = Modifier.width(48.dp))
             }
-            DbFader(send.level, send.levelAddress, writes, tables.fader, colour = if (send.on) GodotColors.fade else GodotColors.inkOff, label = send.busName, thickness = 48.dp)
+            DbFader(send.level, send.levelAddress, writes, tables.fader, colour = if (send.on) GodotColors.fade else GodotColors.inkOff, label = send.busName, thickness = if (big) 80.dp else 48.dp)
             SendPlace(send, writes, tables)
         }
     }
@@ -350,8 +407,9 @@ private fun SendPlace(send: SendLine, writes: TabWrites, tables: SurfaceTables) 
     val place = placeKnobs(listOf(send), words)
     if (place.isEmpty) return
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (knob in place.leans.knobs) EqKnobView(knob, place.leans, writes, tables, size = 84.dp, colour = GodotColors.fade)
-        for (knob in place.widths.knobs) EqKnobView(knob, place.widths, writes, tables, size = 84.dp, colour = GodotColors.fade)
+        val size = if (LocalBig.current) 120.dp else 84.dp
+        for (knob in place.leans.knobs) EqKnobView(knob, place.leans, writes, tables, size = size, colour = GodotColors.fade)
+        for (knob in place.widths.knobs) EqKnobView(knob, place.widths, writes, tables, size = size, colour = GodotColors.fade)
         for (swap in place.widths.switches) SwapSwitch(swap, null, writes)
     }
 }
@@ -362,10 +420,10 @@ private fun SendPlace(send: SendLine, writes: TabWrites, tables: SurfaceTables) 
  */
 @Composable
 private fun EqView(eq: EqReading, label: String, writes: TabWrites, cueId: String) {
-    Heading(label) {
+    Heading(label, enlargeKey = SECTION_EQ) {
         if (eq.on?.live == true || eq.switches.any { it.live } || eq.knobs.any { it.live }) LiveWord()
     }
-    EqEditor(eq, writes, graphHeight = 220.dp, key = cueId)
+    EqEditor(eq, writes, graphHeight = eqGraphHeight(), key = cueId)
 }
 
 /**
@@ -376,10 +434,10 @@ private fun EqView(eq: EqReading, label: String, writes: TabWrites, cueId: Strin
 @Composable
 private fun DynView(dyn: DynReading, label: String, writes: TabWrites, cueId: String) {
     val eq = dyn.eq
-    Heading(label) {
+    Heading(label, enlargeKey = SECTION_DYN) {
         if (eq.switches.any { it.live } || eq.knobs.any { it.live } || dyn.keyLive) LiveWord()
     }
-    DynEditor(dyn, writes, graphHeight = 200.dp, key = cueId)
+    DynEditor(dyn, writes, graphHeight = dynGraphHeight(), key = cueId)
 }
 
 /** The DCA mark (a show row: locked under the lock) and the trim of the DCA it names (tonight's, never locked). */
@@ -387,7 +445,7 @@ private fun DynView(dyn: DynReading, label: String, writes: TabWrites, cueId: St
 private fun DcaView(line: InspectorLine.Dca, label: String, writes: TabWrites, tables: SurfaceTables) {
     val field = line.field
     var open by remember { mutableStateOf(false) }
-    Heading(label, field.lockedOut)
+    Heading(label, field.lockedOut, enlargeKey = SECTION_DCA)
     Box {
         OutlinedButton(
             onClick = { open = true },
@@ -408,6 +466,6 @@ private fun DcaView(line: InspectorLine.Dca, label: String, writes: TabWrites, t
     if (trimAddress != null && line.trim != null) {
         val name = line.choices.firstOrNull { it.id == line.current }?.name ?: line.current
         Text(loc("cues.dcaTrim", "dca" to name), color = GodotColors.inkFaint, fontSize = 13.sp)
-        DbFader(line.trim, trimAddress, writes, tables.fader, colour = GodotColors.standby, label = name, thickness = 48.dp)
+        DbFader(line.trim, trimAddress, writes, tables.fader, colour = GodotColors.standby, label = name, thickness = if (LocalBig.current) 80.dp else 48.dp)
     }
 }

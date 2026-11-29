@@ -136,11 +136,11 @@ fun NumberBar(
     val shownPlace by rememberUpdatedState(place)
     var dragging by remember(knob.address) { mutableStateOf<Double?>(null) }
     val drawn = dragging ?: place
-    val number = BarNumber.of(control.law, value)
+    val number = BarNumber.of(control, value)
     val unitPx = with(LocalDensity.current) { 48.dp.toPx() }
     val ink = if (dimmed || !enabled) GodotColors.inkOff else colour
 
-    fun valueAt(at: Double) = EqLaws.grained(control.law, EqLaws.valueAt(control.law, at, control.min, control.max), control.min, control.max)
+    fun valueAt(at: Double) = EqLaws.grainedFor(control, EqLaws.valueAt(control.law, at, control.min, control.max))
 
     Row(
         modifier.alpha(if (enabled) 1f else 0.55f).heightIn(min = GodotMetrics.touch),
@@ -216,7 +216,7 @@ fun NumberBar(
             shown = number.text,
             onSend = { text ->
                 val typed = text.toDoubleOrNull() ?: return@NumberBox
-                held.setNow(knob.address, EqLaws.grained(control.law, typed * number.scale, control.min, control.max))
+                held.setNow(knob.address, EqLaws.grainedFor(control, typed * number.scale))
             },
             decimals = number.decimals,
             signed = control.min < 0.0,

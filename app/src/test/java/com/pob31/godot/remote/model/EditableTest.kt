@@ -181,8 +181,11 @@ class EditableTest {
             listOf("preWait", "postWait", "enabled", "flagged", "notes"),
             readInspection(mirror, INTERVAL, tables)!!.lines.map { it.editable.row }
         )
-        val fade = readInspection(mirror, RAIN_DOWN, tables)!!.lines.map { it.editable.row }
-        assertTrue("a fade's target level is a level", "level" in fade)
+        val fadeInspection = readInspection(mirror, RAIN_DOWN, tables)!!
+        val fade = fadeInspection.lines.map { it.editable.row }
+        assertFalse("a fade's level is its sections', with its tick", "level" in fade)
+        assertFalse("a fade's dca is its aim, no DCA mark", "dca" in fade)
+        assertEquals(-20.0, fadeInspection.fade!!.level!!.value, 0.0)
         assertFalse("a fade's rate is not a speed to ride here", "rate" in fade)
         assertTrue("a group's DCA", "dca" in readInspection(mirror, STORM, tables)!!.lines.map { it.editable.row })
         assertNull(readInspection(mirror, "NOSUCHCU", tables))

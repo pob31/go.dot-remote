@@ -102,22 +102,30 @@ private const val FILTER_HANDLE_DB = -3.0
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun EqEditor(eq: EqReading, writes: TabWrites, graphHeight: Dp, enabled: Boolean = true, key: Any? = null) {
+fun EqEditor(
+    eq: EqReading,
+    writes: TabWrites,
+    graphHeight: Dp,
+    enabled: Boolean = true,
+    key: Any? = null,
+    /** The switches and the shapes: a fade's EQ moves numbers only, and shows its target's switches as they stand. */
+    switchesEnabled: Boolean = enabled,
+) {
     val held = rememberHeldNumbers(writes, key)
     var picked by rememberSaveable { mutableIntStateOf(2) }
     val handles = handlesOf(eq)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         EqGraph(eq, handles, held, picked, { picked = it }, Modifier.fillMaxWidth().height(graphHeight), enabled)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            eq.on?.let { EqBandSwitch(it, writes, enabled) }
-            for (switch in eq.switches) EqBandSwitch(switch, writes, enabled)
+            eq.on?.let { EqBandSwitch(it, writes, switchesEnabled) }
+            for (switch in eq.switches) EqBandSwitch(switch, writes, switchesEnabled)
         }
         val handle = handles.firstOrNull { it.index == picked } ?: handles.firstOrNull()
         if (handle != null) {
             val colour = GodotColors.eq[handle.index.coerceIn(0, GodotColors.eq.lastIndex)]
             val dimmed = !handle.on || eq.on?.on == false
             Column(Modifier.widthIn(max = 720.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                handle.shape?.let { ShapeChoice(it, it.control.label, writes, enabled) }
+                handle.shape?.let { ShapeChoice(it, it.control.label, writes, switchesEnabled) }
                 NumberBar(handle.freq, handle.freq.control.label, held, colour, dimmed = dimmed, enabled = enabled)
                 handle.gain?.let { NumberBar(it, it.control.label, held, colour, dimmed = dimmed, enabled = enabled) }
                 handle.q?.let { NumberBar(it, it.control.label, held, colour, dimmed = dimmed, enabled = enabled) }

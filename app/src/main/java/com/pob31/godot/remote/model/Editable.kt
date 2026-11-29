@@ -122,14 +122,23 @@ object Editables {
                 }
             }
         }
+        // A fade's own rows its sections write directly (namespace draft §155); what it moves goes through its door.
+        FADE_ROWS.forEach { out += "fade" to it }   // rows under /godot/cue/<fade>/, held to the table's fade rows
         // A run's trim, ridden on the Running tab: tonight's, never stored.
         out += "run" to RUN_TRIM
         out += "dca" to DCA_TRIM
         return out
     }
 
-    /** The commands the cue list and the inspector send - no structure among them. */
-    val COMMANDS = setOf("standby.set", "cue.fire", "list.focus", "node.touch", "node.release")
+    /**
+     * A fade's own rows, written by its sections: its level and speed with their switches, its
+     * length, its shape, whether it stops its target. What it moves (`sends`, `eq`...) is
+     * written one entry at a time through `/godot/cue/<fade>/moves/<entry>` (FadeMoveRows.cpp).
+     */
+    val FADE_ROWS = listOf("level", "levelOn", "rate", "rateOn", "duration", "curve", "stopWhenDone")
+
+    /** The commands the cue list and the inspector send - no structure among them; `node.setMany` a fade's colour ticked as one. */
+    val COMMANDS = setOf("standby.set", "cue.fire", "list.focus", "node.touch", "node.release", "node.setMany")
 }
 
 // ------------------------------------------------------------------------- the reading
@@ -269,6 +278,8 @@ data class Inspection(
     val hash: String = "",
     /** Where the run of it playing now has got to, 0..1 of the file; null while none plays. */
     val playhead: Double? = null,
+    /** A fade's sections (namespace draft §155): what it moves, over its target; null for any other cue. */
+    val fade: FadeReading? = null,
 )
 
 private fun words(text: String?): List<String> = text?.split(' ')?.filter { it.isNotEmpty() } ?: emptyList()
@@ -297,8 +308,11 @@ fun readInspection(mirror: Mirror, cueId: String, tables: SurfaceTables): Inspec
     }
 
     val lines = ArrayList<InspectorLine>()
+    val isFade = cue.kind == "fade"
     for (each in Editables.ALL) {
         if (each.kinds != null && cue.kind !in each.kinds) continue
+        // A fade's level is its sections' (with its tick), and its `dca` is what it is aimed at, no DCA mark.
+        if (isFade && each.row in FADE_OWN_ROWS) continue
         when (each.control) {
             EditControl.FADER, EditControl.NUMBER, EditControl.CHOICE, EditControl.TEXT ->
                 field(base + each.row, each)?.let { lines += InspectorLine.Field(each, it) }
@@ -333,8 +347,12 @@ fun readInspection(mirror: Mirror, cueId: String, tables: SurfaceTables): Inspec
         cue, locked, mirror.value("/godot/document/live")?.asLong()?.toInt() ?: 0, lines,
         hash = if (cue.kind == "media") mirror.text(base + "hash") ?: "" else "",
         playhead = if (cue.kind == "media") playheadOf(mirror, cueId) else null,
+        fade = if (isFade) readFade(mirror, cueId, tables) else null,
     )
 }
+
+/** The generic rows a fade shows in its own sections instead. */
+private val FADE_OWN_ROWS = setOf("level", "dca")
 
 /**
  * The newest run of [cue] a GO or a hand has let go and that is not over - not one the

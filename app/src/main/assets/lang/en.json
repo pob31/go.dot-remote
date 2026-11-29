@@ -483,6 +483,60 @@
     "inspector": {
       "none": "Tap a cue to see what the tablet can change on it.",
       "liveCount": "{count} changes ride live - not saved until the show is unlocked and they are kept"
+    },
+    "enlarge": {
+      "open": "Enlarge",
+      "close": "Close"
+    },
+    "fade": {
+      "section": {
+        "sends": "Sends",
+        "eq": "EQ",
+        "dyn": "Dyn",
+        "fx": "Plug-ins",
+        "geometry": "Geometry",
+        "grading": "Grading",
+        "level": "Level"
+      },
+      "curve": "Curve",
+      "target": "Moves {target}",
+      "aimedAtNothing": "This fade is aimed at nothing yet: pick its target in Go.dot's inspector.",
+      "duration": "Duration",
+      "shape": "Shape",
+      "drawn": "A curve is drawn on this fade: its shape is the drawn one.",
+      "stopWhenDone": "Stop the target when the fade arrives",
+      "moves": "moves",
+      "stays": "stays",
+      "level": "Level",
+      "speed": "Speed",
+      "noSend": "no send from the target: faded in from silence",
+      "sendOff": "the target's send is off: it stays off",
+      "noEq": "The target has no EQ.",
+      "noDyn": "The target has no dynamics.",
+      "noPlugins": "The target has no plugins.",
+      "notInChain": "not in the target's chain",
+      "addValue": "Add a value",
+      "parameter": "Parameter {n}",
+      "remove": "Take out {what}",
+      "nothingMoved": "The fade moves nothing here yet: move a handle or a bar.",
+      "movedHere": "What the fade moves",
+      "colour": "Colour",
+      "picture": {
+        "opacity": "Opacity",
+        "scale": "Scale",
+        "offsetX": "Across",
+        "offsetY": "Up",
+        "rotation": "Rotation",
+        "rate": "Speed",
+        "blur": "Blur",
+        "contrast": "Contrast",
+        "saturation": "Saturation",
+        "gamma": "Gamma",
+        "hue": "Hue",
+        "paintRed": "Red",
+        "paintGreen": "Green",
+        "paintBlue": "Blue"
+      }
     }
   },
   "cart": {

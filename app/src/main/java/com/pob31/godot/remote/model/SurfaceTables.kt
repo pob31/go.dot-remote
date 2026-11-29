@@ -33,9 +33,12 @@ import java.io.Reader
  * send's width in 0..1 - never among the EQ's sixteen, and not WIDTH, which is the EQ's Q.
  * DECIBELS, TIME and RATIO are the Dynamics page's (namespace draft §141, BIG): a threshold,
  * a knee or a range drawn from the left with no plus sign; milliseconds in ratios, from
- * nought where the range allows it; so many to one, in ratios.
+ * nought where the range allows it; so many to one, in ratios. LINEAR and LOG are no surface
+ * page's: a fade's picture numbers and plugin values on the inspector's bars (Go.dot's
+ * namespace draft §155), straight or in their logarithm (a gamma), read in the control's own
+ * [EqControl.unit] and places.
  */
-enum class EqLaw { FREQUENCY, GAIN, WIDTH, SHAPE, LEVEL, PAN, STEREO_WIDTH, DECIBELS, TIME, RATIO }
+enum class EqLaw { FREQUENCY, GAIN, WIDTH, SHAPE, LEVEL, PAN, STEREO_WIDTH, DECIBELS, TIME, RATIO, LINEAR, LOG }
 
 /** What a press on a control does (SurfacePages.h `Press`); CENTRE puts a pan or a balance back at nought. */
 enum class EqPress { NONE, TOGGLE_SWITCH, TOGGLE_SHAPE, CENTRE }
@@ -56,6 +59,12 @@ data class EqControl(
     val press: EqPress,
     /** A shape's shelf - `lowShelf`, `highShelf` - or empty. */
     val shelf: String,
+    /** A plain number's (LINEAR, LOG) unit as said after it: "%", "deg", "px"; empty for none. */
+    val unit: String = "",
+    /** And its places, its grain, and what it is multiplied by to be read (a plugin's 0..1 read in %). */
+    val decimals: Int = 1,
+    val step: Double = 0.01,
+    val scale: Double = 1.0,
 )
 
 /** How far a detent moves each law (SurfaceProfile.h's `page` numbers). */

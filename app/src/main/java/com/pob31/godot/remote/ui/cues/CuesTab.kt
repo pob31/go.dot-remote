@@ -44,7 +44,11 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import com.pob31.godot.remote.model.keptEnlarged
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -144,6 +148,13 @@ fun CuesView(
     var sheetFor by remember { mutableStateOf<String?>(null) }
     var inspector by remember { mutableStateOf(inspectorOpen) }
     var notSent by remember { mutableIntStateOf(0) }
+    // A SECTION ENLARGED to fill the tab (the author, 2026-11-29); kept while the cue picked has it.
+    var enlargedWanted by remember { mutableStateOf<String?>(null) }
+    val enlarged = keptEnlarged(enlargedWanted, reading.inspection)
+    LaunchedEffect(enlarged, enlargedWanted) { if (enlargedWanted != null && enlarged == null) enlargedWanted = null }
+    BackHandler(enabled = enlarged != null) { enlargedWanted = null }
+    val inspectorScroll = rememberScrollState()
+    val onEnlarge: (String?) -> Unit = { enlargedWanted = it }
     val send: (Sent) -> Unit = { if (!writes.send(it)) notSent++ }
     val live = state == LinkState.LIVE
     val isGoList = reading.listId.isNotEmpty() && reading.listId == reading.focus
@@ -158,6 +169,12 @@ fun CuesView(
             }
             if (!hasMachine) {
                 Text(loc("remote.tabs.noMachine"), color = GodotColors.inkFaint, modifier = Modifier.padding(24.dp))
+                return@Column
+            }
+            if (enlarged != null) {
+                Box(Modifier.fillMaxSize().alpha(if (live) 1f else 0.45f).background(GodotColors.panelInspect)) {
+                    InspectorView(reading.inspection, writes, tables, link = link, enlarged = enlarged, onEnlarge = onEnlarge)
+                }
                 return@Column
             }
             Row(Modifier.fillMaxSize().alpha(if (live) 1f else 0.45f)) {
@@ -179,19 +196,19 @@ fun CuesView(
                             .fillMaxHeight()
                             .background(GodotColors.panelInspect)
                     ) {
-                        InspectorView(reading.inspection, writes, tables, link = link)
+                        InspectorView(reading.inspection, writes, tables, link = link, scrollState = inspectorScroll, onEnlarge = onEnlarge)
                     }
                 }
             }
         }
     }
 
-    if (inspector && picked != null) {
+    if (inspector && picked != null && enlarged == null) {
         ModalBottomSheet(
             onDismissRequest = { inspector = false },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = GodotColors.panelInspect,
-        ) { InspectorView(reading.inspection, writes, tables, link = link) }
+        ) { InspectorView(reading.inspection, writes, tables, link = link, scrollState = inspectorScroll, onEnlarge = onEnlarge) }
     }
 
     val held = sheetFor?.let { id -> reading.rows.firstOrNull { it.id == id && !it.band } }
