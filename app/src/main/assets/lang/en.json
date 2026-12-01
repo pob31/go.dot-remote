@@ -507,6 +507,25 @@
       "shape": "Shape",
       "drawn": "A curve is drawn on this fade: its shape is the drawn one.",
       "stopWhenDone": "Stop the target when the fade arrives",
+      "intensity": "Intensity",
+      "drawnShape": "Drawn",
+      "falling": "Falling",
+      "fallingIntensity": "Falling intensity",
+      "fallingDrawn": "Falling, drawn",
+      "law": "Law",
+      "drawHint": "Tap to add a point, drag one to move it, double-tap to take it off.",
+      "shapes": {
+        "same": "As it rises",
+        "linear": "Linear",
+        "sCurve": "S-curve",
+        "parametric": "Parametric",
+        "custom": "Custom"
+      },
+      "laws": {
+        "dB": "Decibels",
+        "slider": "Slider (QLab's)",
+        "gain": "Gain (QLab's Linear)"
+      },
       "moves": "moves",
       "stays": "stays",
       "level": "Level",

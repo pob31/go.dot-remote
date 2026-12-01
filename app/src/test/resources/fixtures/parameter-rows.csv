@@ -137,6 +137,12 @@ fade,rateOn,T,rw,show
 fade,rate,d,rw,show
 fade,duration,d,rw,show
 fade,curve,s,rw,show
+fade,curveIntensity,d,rw,show
+fade,curveShape,d*,rw,show
+fade,fallCurve,s,rw,show
+fade,fallIntensity,d,rw,show
+fade,fallShape,d*,rw,show
+fade,law,s,rw,show
 fade,points,d*,rw,show
 fade,stopWhenDone,T,rw,show
 fade,dca,s,rw,show

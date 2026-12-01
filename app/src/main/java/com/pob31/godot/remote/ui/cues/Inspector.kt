@@ -317,7 +317,7 @@ private fun EnabledView(line: InspectorLine.Enabled, label: String, writes: TabW
 /** A closed set of words (the speed's mode), each a button that says itself; the one in force lit and marked. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun ChoiceView(field: FieldLine, writes: TabWrites) {
+internal fun ChoiceView(field: FieldLine, writes: TabWrites, word: @Composable (String) -> String = { it }) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (choice in field.choices) {
             val chosen = choice == field.text
@@ -333,7 +333,7 @@ internal fun ChoiceView(field: FieldLine, writes: TabWrites) {
                     MarkIcon(Mark.DONE, Color.Black, size = 16.dp)
                     Spacer(Modifier.width(6.dp))
                 }
-                Text(choice, color = if (chosen) Color.Black else GodotColors.ink)
+                Text(word(choice), color = if (chosen) Color.Black else GodotColors.ink)
             }
         }
     }

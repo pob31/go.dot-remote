@@ -56,6 +56,33 @@ class FadeTest {
     }
 
     @Test
+    fun itsShapes_theFallingSide_andTheLaw_readAsGoDotPublishesThem() {
+        var reading = read()
+        assertEquals(listOf("linear", "sCurve", "parametric", "custom"), reading.curve!!.choices)
+        assertEquals("same", reading.fallCurve!!.text)
+        assertEquals(listOf("dB", "slider", "gain"), reading.law!!.choices)
+        assertEquals(1.0, reading.curveIntensity!!.number!!, 0.0)
+        assertTrue(reading.curveShape!!.editable)
+
+        mirror.put(fade + "curve", "custom")
+        mirror.put(fade + "curveShape", "0.5 0.8")
+        reading = read()
+        assertEquals("custom", reading.curve!!.text)
+        assertEquals(listOf(0.5 to 0.8), FadeShapePoints.read(reading.curveShape!!.text))
+    }
+
+    @Test
+    fun aCustomShapesPoints_writtenAsGoDotTakesThem_andRefusedWhereGoDotWould() {
+        assertEquals(listOf(0.25 to 0.5, 0.5 to 0.9), FadeShapePoints.read("0 0 0.25 0.5 0.5 0.9 1 1"))
+        assertEquals("0.25 0.5 0.5 0.9", FadeShapePoints.text(listOf(0.25 to 0.5, 0.5 to 0.9)))
+        assertEquals(emptyList<Pair<Double, Double>>(), FadeShapePoints.read(""))
+        assertNull(FadeShapePoints.read("0.5"))
+        assertNull(FadeShapePoints.read("0.5 1.5"))
+        assertNull(FadeShapePoints.read("0.6 0.1 0.5 0.2"))
+        assertEquals("1 0", FadeShapePoints.text(listOf(1.0 to 0.0)))
+    }
+
+    @Test
     fun theLevelAndSpeed_moveByTheirSwitches_andStayAtTheTargets() {
         var level = read().level!!
         assertTrue(level.moved)

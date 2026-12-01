@@ -507,6 +507,25 @@
       "shape": "Forme",
       "drawn": "Une courbe est dessinée sur ce fondu : sa forme est celle dessinée.",
       "stopWhenDone": "Arrêter la cible à l'arrivée du fondu",
+      "intensity": "Intensité",
+      "drawnShape": "Dessinée",
+      "falling": "En descente",
+      "fallingIntensity": "Intensité en descente",
+      "fallingDrawn": "Descente dessinée",
+      "law": "Loi",
+      "drawHint": "Touchez pour ajouter un point, glissez-en un pour le déplacer, touchez deux fois pour l'ôter.",
+      "shapes": {
+        "same": "Comme en montée",
+        "linear": "Linéaire",
+        "sCurve": "Courbe en S",
+        "parametric": "Paramétrique",
+        "custom": "Personnalisée"
+      },
+      "laws": {
+        "dB": "Décibels",
+        "slider": "Slider (celle de QLab)",
+        "gain": "Gain (Linear de QLab)"
+      },
       "moves": "bouge",
       "stays": "reste",
       "level": "Niveau",

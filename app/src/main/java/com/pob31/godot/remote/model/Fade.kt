@@ -133,6 +133,15 @@ data class FadeReading(
     val duration: FieldLine?,
     val curve: FieldLine?,
     val stopWhenDone: FieldLine?,
+    /** Its shape's other rows (Go.dot's namespace draft §158): a parametric curve's intensity, a custom one's drawing. */
+    val curveIntensity: FieldLine? = null,
+    val curveShape: FieldLine? = null,
+    /** What falls, `same` as what rises unless said, with its own intensity and drawing. */
+    val fallCurve: FieldLine? = null,
+    val fallIntensity: FieldLine? = null,
+    val fallShape: FieldLine? = null,
+    /** The law a level is straight in: `dB`, Go.dot's; `slider` or `gain`, QLab's. */
+    val law: FieldLine? = null,
     /** A curve somebody drew (`points`): then [curve] is not read. */
     val drawnCurve: Boolean,
     val sections: List<FadeSectionLine>,
@@ -149,6 +158,34 @@ data class FadeReading(
     val paint: FadePaint?,
 ) {
     val aimed: Boolean get() = targetKind.isNotEmpty()
+}
+
+/**
+ * A CUSTOM SHAPE'S POINTS (Go.dot's namespace draft §158) as the row writes them, "t v t v":
+ * time and how far along, both 0..1, times not going back - or null for a list Go.dot would
+ * refuse. The ends are the shape's own and are never written.
+ */
+object FadeShapePoints {
+    fun read(text: String): List<Pair<Double, Double>>? {
+        val numbers = text.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.map { it.toDoubleOrNull() ?: return null }
+        if (numbers.size % 2 != 0) return null
+        val out = ArrayList<Pair<Double, Double>>()
+        for (k in numbers.indices step 2) {
+            val t = numbers[k]
+            val v = numbers[k + 1]
+            if (t !in 0.0..1.0 || v !in 0.0..1.0 || (out.isNotEmpty() && t < out.last().first)) return null
+            if (t > 0.0 && t < 1.0) out += t to v
+        }
+        return out
+    }
+
+    fun text(points: List<Pair<Double, Double>>): String =
+        points.joinToString(" ") { (t, v) -> "${round4(t)} ${round4(v)}" }
+
+    private fun round4(x: Double): String {
+        val r = Math.round(x * 10000.0) / 10000.0
+        return if (r == Math.floor(r)) r.toLong().toString() else r.toString()
+    }
 }
 
 /** The door's address for one entry (`send/<bus>`, `place/<bus>/<row>`, `eq/<row>`, `dyn/<row>`, `fx/<plugin>/<n>`, `video/<row>`). */
@@ -602,6 +639,12 @@ fun readFade(mirror: Mirror, fadeId: String, tables: SurfaceTables): FadeReading
         duration = fieldOf(mirror, fade + "duration", locked),
         curve = fieldOf(mirror, fade + "curve", locked),
         stopWhenDone = fieldOf(mirror, fade + "stopWhenDone", locked),
+        curveIntensity = fieldOf(mirror, fade + "curveIntensity", locked),
+        curveShape = fieldOf(mirror, fade + "curveShape", locked),
+        fallCurve = fieldOf(mirror, fade + "fallCurve", locked),
+        fallIntensity = fieldOf(mirror, fade + "fallIntensity", locked),
+        fallShape = fieldOf(mirror, fade + "fallShape", locked),
+        law = fieldOf(mirror, fade + "law", locked),
         drawnCurve = !mirror.text(fade + "points").isNullOrBlank(),
         sections = sections,
         level = level,

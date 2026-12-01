@@ -70,6 +70,7 @@ import com.pob31.godot.remote.model.FadeSection
 import com.pob31.godot.remote.model.FadeSectionMemory
 import com.pob31.godot.remote.model.FadeSend
 import com.pob31.godot.remote.model.FadeValue
+import com.pob31.godot.remote.model.FieldLine
 import com.pob31.godot.remote.model.FieldText
 import com.pob31.godot.remote.model.SurfaceTables
 import com.pob31.godot.remote.model.TabWrites
@@ -83,6 +84,7 @@ import com.pob31.godot.remote.ui.widgets.DbFader
 import com.pob31.godot.remote.ui.widgets.DynEditor
 import com.pob31.godot.remote.ui.widgets.EqEditor
 import com.pob31.godot.remote.ui.widgets.EqKnobView
+import com.pob31.godot.remote.ui.widgets.FadeShapeDrawing
 import com.pob31.godot.remote.ui.widgets.Mark
 import com.pob31.godot.remote.ui.widgets.MarkIcon
 import com.pob31.godot.remote.ui.widgets.NumberBar
@@ -208,12 +210,63 @@ private fun CurveSection(fade: FadeReading, writes: TabWrites) {
             fade.curve?.let { field ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(loc("cues.fade.shape"), color = GodotColors.inkDim, modifier = Modifier.width(110.dp))
-                    ChoiceView(field, writes)
+                    ChoiceView(field, writes) { loc("cues.fade.shapes.$it") }
                 }
                 if (fade.drawnCurve) Text(loc("cues.fade.drawn"), color = GodotColors.inkFaint, fontSize = 13.sp)
+                ShapeExtras(field.text, fade.curveIntensity, fade.curveShape, falling = false, writes)
+            }
+            // What falls, the same unless said (§158), then the law a level is straight in.
+            fade.fallCurve?.let { field ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(loc("cues.fade.falling"), color = GodotColors.inkDim, modifier = Modifier.width(110.dp))
+                    ChoiceView(field, writes) { loc("cues.fade.shapes.$it") }
+                }
+                ShapeExtras(field.text, fade.fallIntensity, fade.fallShape, falling = true, writes)
+            }
+            fade.law?.takeIf { fade.aim != FadeAim.PICTURE }?.let { field ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(loc("cues.fade.law"), color = GodotColors.inkDim, modifier = Modifier.width(110.dp))
+                    ChoiceView(field, writes) { loc("cues.fade.laws.$it") }
+                }
             }
             fade.stopWhenDone?.let { field ->
                 SwitchLine(field.flag, field.editable, loc("cues.fade.stopWhenDone")) { writes.setNow(field.address, WireText.bool(it)) }
+            }
+        }
+    }
+}
+
+/**
+ * WHAT A SHAPE NEEDS (§158): a parametric curve its intensity, in QLab's numbers; a custom
+ * one its drawing. Nothing for the others.
+ */
+@Composable
+private fun ShapeExtras(word: String, intensity: FieldLine?, drawing: FieldLine?, falling: Boolean, writes: TabWrites) {
+    when (word) {
+        "parametric" -> intensity?.let { field ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(loc(if (falling) "cues.fade.fallingIntensity" else "cues.fade.intensity"), color = GodotColors.inkDim,
+                    modifier = Modifier.width(110.dp))
+                NumberBox(
+                    shown = FieldText.shown(field.number, 2),
+                    onSend = { writes.setNow(field.address, it) },
+                    decimals = 2,
+                    enabled = field.editable,
+                    width = 120.dp,
+                )
+            }
+        }
+        "custom" -> drawing?.let { field ->
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(loc(if (falling) "cues.fade.fallingDrawn" else "cues.fade.drawnShape"), color = GodotColors.inkDim)
+                FadeShapeDrawing(
+                    text = field.text,
+                    falling = falling,
+                    enabled = field.editable,
+                    description = loc("cues.fade.drawHint"),
+                    onSend = { writes.setNow(field.address, it) },
+                )
+                Text(loc("cues.fade.drawHint"), color = GodotColors.inkFaint, fontSize = 13.sp)
             }
         }
     }

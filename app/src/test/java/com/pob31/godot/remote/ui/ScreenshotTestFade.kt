@@ -149,6 +149,26 @@ class ScreenshotTestFade {
         FadeSectionMemory.SESSION.pick(FadeAim.PICTURE, FadeSection.GEOMETRY)
     }
 
+    /** Its shapes and its law (Go.dot's namespace draft §158): a custom shape drawn, a parametric falling side, QLab's slider. */
+    @Test
+    @Config(qualifiers = "w411dp-h2400dp-port-xhdpi")
+    fun aFadesShapes_drawn_theFallingSide_andTheLaw() {
+        FadeSectionMemory.SESSION.pick(FadeAim.SOUND, FadeSection.SENDS)
+        val mirror = show().apply {
+            val fade = "/godot/cue/$RAIN_DOWN/"
+            put(fade + "curve", "custom")
+            put(fade + "curveShape", "0.5 0.8")
+            put(fade + "fallCurve", "parametric")
+            put(fade + "fallIntensity", 2.0)
+            put(fade + "law", "slider")
+        }
+        val writes = RecordingWrites()
+        setUp { InspectorView(reading(mirror, RAIN_DOWN).inspection, writes, tables, Modifier.background(GodotColors.panelInspect), scroll = false) }
+        shoot("fade-inspector-shapes-phone")
+        compose.onNodeWithText("Gain (QLab's Linear)").performClick()
+        assertTrue(writes.log.toString(), "setNow /godot/cue/$RAIN_DOWN/law gain" in writes.log)
+    }
+
     /** The Lenovo in portrait (1840 x 2944): the list beside the inspector, then the EQ enlarged over both, the header kept. */
     @Test
     @Config(qualifiers = "w920dp-h1472dp-port-xhdpi")

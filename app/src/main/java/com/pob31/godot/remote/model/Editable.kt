@@ -145,7 +145,9 @@ object Editables {
      * length, its shape, whether it stops its target. What it moves (`sends`, `eq`...) is
      * written one entry at a time through `/godot/cue/<fade>/moves/<entry>` (FadeMoveRows.cpp).
      */
-    val FADE_ROWS = listOf("level", "levelOn", "rate", "rateOn", "duration", "curve", "stopWhenDone")
+    val FADE_ROWS = listOf("level", "levelOn", "rate", "rateOn", "duration", "curve", "stopWhenDone",
+        // Its shapes and its law (Go.dot's namespace draft §158).
+        "curveIntensity", "curveShape", "fallCurve", "fallIntensity", "fallShape", "law")
 
     /** The commands the cue list and the inspector send - no structure among them; `node.setMany` a fade's colour ticked as one. */
     val COMMANDS = setOf("standby.set", "cue.fire", "list.focus", "node.touch", "node.release", "node.setMany", ChannelsActions.PRESET)
